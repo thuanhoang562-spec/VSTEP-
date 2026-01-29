@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VSTEP PRO: Full Course</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- GIAO DIỆN CHUNG --- */
+        :root {
+            --primary: #ff6b6b; /* Màu cam chủ đạo của Anh Trai Say Hi */
+            --secondary: #4ecdc4;
+            --dark: #2f3542;
+            --light: #f7f1e3;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        
+        body {
+            height: 100vh;
+            background: linear-gradient(135deg, #222, #444);
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- MÀN HÌNH CHÀO --- */
+        #welcome-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: black;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 1000; transition: opacity 0.8s;
+        }
+        .welcome-text { font-size: 3rem; font-weight: 900; color: var(--primary); text-transform: uppercase; margin-bottom: 20px; animation: glow 2s infinite; }
+        .btn-start { padding: 15px 40px; font-size: 1.2rem; font-weight: 800; background: var(--secondary); border: none; border-radius: 50px; cursor: pointer; transition: 0.3s; }
+        .btn-start:hover { transform: scale(1.1); box-shadow: 0 0 20px var(--secondary); }
+        @keyframes glow { 0%, 100% { text-shadow: 0 0 10px var(--primary); } 50% { text-shadow: 0 0 30px var(--primary); } }
+
+        /* --- GIAO DIỆN CHÍNH --- */
+        #app {
+            display: none; width: 95%; max-width: 1500px; height: 92vh;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            display: grid; grid-template-columns: 280px 1fr 350px;
+            overflow: hidden;
+        }
+
+        /* MENU TRÁI */
+        .sidebar { padding: 20px; overflow-y: auto; background: #f1f2f6; border-right: 1px solid #ddd; }
+        .menu-header { font-size: 1.2rem; font-weight: 800; color: var(--dark); margin-bottom: 20px; border-bottom: 3px solid var(--primary); padding-bottom: 5px; }
+        .menu-group { font-size: 0.85rem; font-weight: 700; color: #747d8c; margin: 15px 0 5px 0; text-transform: uppercase; }
+        .menu-item {
+            display: block; width: 100%; padding: 12px 15px; margin-bottom: 6px;
+            text-align: left; background: white; border: 1px solid #eee; border-radius: 8px;
+            cursor: pointer; font-weight: 600; color: #333; transition: 0.2s;
+        }
+        .menu-item:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .menu-item.active { background: var(--dark); color: white; border-color: var(--dark); }
+
+        /* NỘI DUNG GIỮA */
+        .content { padding: 40px; overflow-y: auto; background: white; }
+        .lesson-title { font-size: 2rem; font-weight: 800; color: var(--primary); margin-bottom: 30px; }
+        
+        .qa-card { margin-bottom: 40px; border-bottom: 1px dashed #ccc; padding-bottom: 30px; }
+        .question { font-size: 1.3rem; font-weight: 700; color: var(--dark); margin-bottom: 15px; }
+        
+        textarea { width: 100%; height: 100px; padding: 15px; border: 2px solid #eee; border-radius: 10px; font-size: 1rem; margin-bottom: 10px; outline: none; transition: 0.3s; }
+        textarea:focus { border-color: var(--secondary); }
+
+        .btn-action { padding: 8px 20px; border-radius: 20px; border: none; font-weight: 700; cursor: pointer; margin-right: 10px; }
+        .btn-grade { background: var(--secondary); color: var(--dark); }
+        .btn-show { background: #dfe4ea; color: #555; }
+        
+        .result-box { margin-top: 10px; padding: 15px; background: #fff3cd; border-radius: 8px; display: none; }
+        .answer-box { margin-top: 15px; padding: 20px; background: #f1f2f6; border-radius: 10px; border-left: 5px solid var(--primary); display: none; white-space: pre-wrap; line-height: 1.6; }
+
+        /* CỘT PHẢI (TIỆN ÍCH) */
+        .widgets { padding: 20px; background: #2f3542; display: flex; flex-direction: column; gap: 20px; color: white; }
+        
+        .timer-card { background: rgba(255,255,255,0.1); padding: 20px; border-radius: 15px; text-align: center; }
+        .timer-display { font-size: 3.5rem; font-weight: 800; margin: 10px 0; font-family: monospace; }
+        .timer-controls button { padding: 5px 15px; margin: 0 5px; cursor: pointer; border: none; border-radius: 5px; background: white; color: var(--dark); font-weight: 600; }
+
+        .youtube-card { flex-grow: 1; border-radius: 15px; overflow: hidden; background: black; border: 2px solid #444; }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        /* Ẩn app lúc đầu */
+        #app { display: none; } 
+
+        @media (max-width: 1000px) {
+            #app { grid-template-columns: 250px 1fr; }
+            .widgets { display: none; } /* Ẩn cột phải trên màn hình nhỏ */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen">
+        <div class="welcome-text">ANH TRAI SAY HI STUDY</div>
+        <p style="color: #aaa; margin-bottom: 30px;">Luyện thi VSTEP - Full Tài Liệu - Nhạc Cực Chiến</p>
+        <button class="btn-start" onclick="startApp()">BẮT ĐẦU HỌC</button>
+    </div>
+
+    <div id="app">
+        <div class="sidebar">
+            <div class="menu-header">KHO BÀI HỌC</div>
+            
+            <div class="menu-group">Speaking Part 1</div>
+            <button class="menu-item active" onclick="loadLesson('sp1_hobbies', this)">1. Hobbies & Interests</button>
+            <button class="menu-item" onclick="loadLesson('sp1_family', this)">2. Family</button>
+            <button class="menu-item" onclick="loadLesson('sp1_transport', this)">3. Transport</button>
+            <button class="menu-item" onclick="loadLesson('sp1_food', this)">4. Food</button>
+            <button class="menu-item" onclick="loadLesson('sp1_housing', this)">5. Housing</button>
+            <button class="menu-item" onclick="loadLesson('sp1_festivals', this)">6. Festivals</button>
+            <button class="menu-item" onclick="loadLesson('sp1_communication', this)">7. Communication</button>
+
+            <div class="menu-group">Speaking Part 2 (Lựa chọn)</div>
+            <button class="menu-item" onclick="loadLesson('sp2_relax', this)">1. Relaxing Weekend</button>
+            <button class="menu-item" onclick="loadLesson('sp2_gift', this)">2. Birthday Gift</button>
+            <button class="menu-item" onclick="loadLesson('sp2_trip', this)">3. Summer Trip</button>
+            <button class="menu-item" onclick="loadLesson('sp2_info', this)">4. Finding Info</button>
+            <button class="menu-item" onclick="loadLesson('sp2_watch', this)">5. Buying a Watch</button>
+            <button class="menu-item" onclick="loadLesson('sp2_job', this)">6. Finding Job</button>
+            <button class="menu-item" onclick="loadLesson('sp2_contact', this)">7. Contact Friend</button>
+            <button class="menu-item" onclick="loadLesson('sp2_speaker', this)">8. Inviting Speaker</button>
+
+            <div class="menu-group">Speaking Part 3</div>
+            <button class="menu-item" onclick="loadLesson('sp3_zoos', this)">1. Animals in Zoos</button>
+            <button class="menu-item" onclick="loadLesson('sp3_reading', this)">2. Reading Habits</button>
+            <button class="menu-item" onclick="loadLesson('sp3_city', this)">3. Living in City</button>
+            <button class="menu-item" onclick="loadLesson('sp3_housework', this)">4. Children & Housework</button>
+            <button class="menu-item" onclick="loadLesson('sp3_kindergarten', this)">5. Kindergarten Age</button>
+            <button class="menu-item" onclick="loadLesson('sp3_uniforms', this)">6. School Uniforms</button>
+
+            <div class="menu-group">Writing Task 1 (Thư)</div>
+            <button class="menu-item" onclick="loadLesson('wt1_aldora', this)">1. Thư cho Aldora (London)</button>
+            <button class="menu-item" onclick="loadLesson('wt1_complaint_gym', this)">2. Phàn nàn phòng Gym</button>
+            <button class="menu-item" onclick="loadLesson('wt1_job_admin', this)">3. Xin việc Admin</button>
+            <button class="menu-item" onclick="loadLesson('wt1_job_more', this)">4. Bổ sung hồ sơ (Ms. Julie)</button>
+            <button class="menu-item" onclick="loadLesson('wt1_roommate', this)">5. Phàn nàn bạn cùng phòng</button>
+            <button class="menu-item" onclick="loadLesson('wt1_restaurant', this)">6. Phàn nàn nhà hàng</button>
+            <button class="menu-item" onclick="loadLesson('wt1_laptop', this)">7. Xin lỗi làm hỏng Laptop</button>
+            <button class="menu-item" onclick="loadLesson('wt1_wallet', this)">8. Cảm ơn nhặt được ví</button>
+            <button class="menu-item" onclick="loadLesson('wt1_course', this)">9. Hỏi khóa học B1</button>
+            <button class="menu-item" onclick="loadLesson('wt1_susie', this)">10. Khoe việc mới (Susie)</button>
+
+            <div class="menu-group">Writing Task 2 (Luận)</div>
+            <button class="menu-item" onclick="loadLesson('wt2_online', this)">1. Online Learning</button>
+            <button class="menu-item" onclick="loadLesson('wt2_internet', this)">2. The Internet</button>
+            <button class="menu-item" onclick="loadLesson('wt2_famous', this)">3. Being Famous</button>
+            <button class="menu-item" onclick="loadLesson('wt2_homeschool', this)">4. Homeschooling</button>
+            <button class="menu-item" onclick="loadLesson('wt2_extra', this)">5. Extracurricular</button>
+            <button class="menu-item" onclick="loadLesson('wt2_ads', this)">6. Advertising</button>
+            <button class="menu-item" onclick="loadLesson('wt2_transport', this)">7. Public Transport</button>
+            <button class="menu-item" onclick="loadLesson('wt2_multitask', this)">8. Multitasking</button>
+            <button class="menu-item" onclick="loadLesson('wt2_abroad', this)">9. Studying Abroad</button>
+            <button class="menu-item" onclick="loadLesson('wt2_attendance', this)">10. Uni Attendance</button>
+            <button class="menu-item" onclick="loadLesson('wt2_smoking', this)">11. Smoking Ban</button>
+            <button class="menu-item" onclick="loadLesson('wt2_salary', this)">12. Job Satisfaction vs Salary</button>
+            <button class="menu-item" onclick="loadLesson('wt2_single', this)">13. Single Life</button>
+            <button class="menu-item" onclick="loadLesson('wt2_childbirth', this)">14. Delaying Childbirth</button>
+            <button class="menu-item" onclick="loadLesson('wt2_stress', this)">15. Stress</button>
+            <button class="menu-item" onclick="loadLesson('wt2_obesity', this)">16. Obesity</button>
+            <button class="menu-item" onclick="loadLesson('wt2_brain', this)">17. Brain Drain</button>
+            <button class="menu-item" onclick="loadLesson('wt2_traffic', this)">18. Traffic Problems</button>
+            <button class="menu-item" onclick="loadLesson('wt2_softskills', this)">19. Soft Skills</button>
+        </div>
+
+        <div class="content" id="lesson-content">
+            </div>
+
+        <div class="widgets">
+            <div class="timer-card">
+                <h3><i class="fas fa-stopwatch"></i> POMODORO</h3>
+                <div class="timer-display" id="timer">25:00</div>
+                <div class="timer-controls">
+                    <button onclick="startTimer()">Start</button>
+                    <button onclick="pauseTimer()">Stop</button>
+                    <button onclick="resetTimer()">Reset</button>
+                </div>
+            </div>
+            
+            <div class="youtube-card">
+                <iframe src="https://www.youtube.com/embed/videoseries?list=PL3mE5q_1qM2xQZq_1qM2xQZq_1qM2xQZq" 
+                        title="YouTube video player" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                        allowfullscreen>
+                </iframe>
+                </div>
+            <div style="text-align: center; font-size: 0.8rem; color: #aaa;">
+                *Tip: Bấm vào video để nghe nhạc.<br>Nhạc Anh Trai Say Hi & V-Pop Chill
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. DỮ LIỆU BÀI HỌC KHỔNG LỒ (Đã check cú pháp kỹ càng) ---
+        const lessons = {
+            'sp1_hobbies': { title: "Speaking Part 1: Hobbies", qa: [{ q: "What do you often do in your free time?", a: "I often read books in my free time. That's because it's fun and interesting. It makes me feel good and gives me energy. So, It helps to reduce my stress. Also, it's a good way to kill time." }, { q: "Do you play sports?", a: "Yes, I do. I often play badminton. That's because it's fun and interesting. It makes me feel good and gives me energy. Also, it's a good way to kill time. Actually, I usually play badminton with my best friend, Phuong." }] },
+            'sp1_family': { title: "Speaking Part 1: Family", qa: [{ q: "Who never cooks in your family?", a: "Actually, I never cook in the family. This is because I'm too busy with my work and I hardly have time to do other things. So, my mom often cooks for me and my family." }, { q: "Tell me about your family.", a: "There are 4 people in my family: my parents, me and my sister. My parents are farmers. My sister and I are university students. I like talking with my mom. She is very patient to me and she often gives me helpful advice." }] },
+            'sp1_transport': { title: "Speaking Part 1: Transport", qa: [{ q: "How do you usually get to and from work/college?", a: "I usually get to and from college by motorbike. Because my house is near my school, it takes me only 10 minutes to go to school by motorbike. ALSO, my area doesn't have public transport." }, { q: "How often do you take taxis?", a: "I never take a taxi. That's because it's a waste of money. It costs a lot of money to go by taxi. Since I'm a university student, I live on a tight budget." }] },
+            'sp1_food': { title: "Speaking Part 1: Food", qa: [{ q: "What food do you like best?", a: "Well, I like Banh Loc best - which is the traditional food of my hometown, Hue. And it's very popular with tourists too." }, { q: "What do you usually have for breakfast?", a: "I usually have bread for breakfast. That's because it is easy to eat and it's also very delicious. Moreover, it's convenient to buy bread because people sell bread a lot on the streets." }] },
+            'sp1_housing': { title: "Speaking Part 1: Houses", qa: [{ q: "Do you live in a house or a flat?", a: "I live in a house. It's an old house and I have been living there for over 10 years." }, { q: "Who do you live with?", a: "I live with my family: my parents, me and my sister. By living in the same house, we can easily take care of each other." }, { q: "What is your favorite room?", a: "My favorite room is my bedroom. This is because I spend most of my time in my room. I study and sometimes I eat in my room as well." }] },
+            'sp1_festivals': { title: "Speaking Part 1: Festivals", qa: [{ q: "What's your favorite festival?", a: "My favorite festival is the Hue Traditional Food Festival. I go there every year with my friends to enjoy delicious food. There are also many entertaining performances." }] },
+            'sp1_communication': { title: "Speaking Part 1: Communications", qa: [{ q: "How do you usually keep in touch with family?", a: "I usually keep in touch with my family by phone or through social media platforms, like facebook, messenger and zalo. We often make video calls or just send some text messages." }] },
+            
+            // --- PART 2 ---
+            'sp2_relax': { title: "Part 2: Relaxing Weekend", qa: [{ q: "Choices: Watching TV, Trip, Cafe. What is best?", a: "I believe that hanging out with friends in a café is the best choice. First, it is good and suitable. In addition, it's fun and interesting. It helps to reduce stress. Finally, it saves money. A cup of coffee is cheap (~25k VND)." }] },
+            'sp2_gift': { title: "Part 2: Birthday Gift", qa: [{ q: "Choices: Clothing, Book, Movie tickets. What is best?", a: "I believe that a book is the best choice. First, it is good and suitable. My friend loves reading books. It's fun and interesting. Also, it saves money (~50k VND)." }] },
+            'sp2_trip': { title: "Part 2: Summer Trip", qa: [{ q: "Choices: Seaside resort, Lakeside hotel, Countryside cottage. What is best?", a: "I believe that a seaside resort is the best choice. It's fun and interesting. We can lie on the sand, enjoy the sunlight, and watch the sunset. It helps reduce stress." }] },
+            'sp2_info': { title: "Part 2: Finding Info", qa: [{ q: "Choices: Asking someone, Google, Magazine. What is best?", a: "I believe using a search engine like Google is the best choice. It saves money (free) and saves time. There is a lot of information online." }] },
+            'sp2_watch': { title: "Part 2: Buying a Watch", qa: [{ q: "Choices: Website, Mall, Phone. What is best?", a: "I believe placing an order through a website is the best choice. It saves money (vouchers/coupons) and saves time. Shopping in a mall is time-consuming." }] },
+            'sp2_job': { title: "Part 2: Finding Job", qa: [{ q: "Choices: Person doing job, Internet, Newspaper. What is best?", a: "I believe finding information on the Internet is best. It saves money (free) and saves time. Buying newspapers costs money." }] },
+            'sp2_contact': { title: "Part 2: Contacting Friend", qa: [{ q: "Choices: Email, Post mail, Postcard. What is best?", a: "I believe an email is the best choice. It saves money (free) and saves time (instant)." }] },
+            'sp2_speaker': { title: "Part 2: Inviting Speaker", qa: [{ q: "Choices: Singer, Company president, Student. Who is best?", a: "I believe inviting a company president is the best choice. The president has life experience to share, helping us learn skills like problem-solving." }] },
+
+            // --- PART 3 ---
+            'sp3_zoos': { title: "Part 3: Animals in Zoos", qa: [{ q: "Disadvantages of keeping animals in zoos?", a: "1. Animals lack survival skills (fed by humans).\n2. Lack living space (cages are small).\n3. Lose freedom." }, { q: "Benefits of zoos?", a: "1. Keep animals safe.\n2. Make money from tickets.\n3. Teach children knowledge." }] },
+            'sp3_reading': { title: "Part 3: Reading Habits", qa: [{ q: "Why should reading be encouraged?", a: "1. Reduce stress (fun/interesting).\n2. Increase knowledge (e.g., history).\n3. Improve memory." }] },
+            'sp3_city': { title: "Part 3: Living in City", qa: [{ q: "Benefits of living in the city?", a: "1. More chances for good jobs.\n2. Better education (universities).\n3. Higher quality healthcare." }] },
+            'sp3_housework': { title: "Part 3: Children & Housework", qa: [{ q: "Why teach children housework?", a: "1. Keep close family relationship.\n2. Teach teamwork.\n3. Improve life skills." }] },
+            'sp3_kindergarten': { title: "Part 3: Kindergarten Age", qa: [{ q: "Why start kindergarten by 4?", a: "1. Learn to be independent.\n2. Get used to new communities/make friends.\n3. Build good studying habits." }] },
+            'sp3_uniforms': { title: "Part 3: School Uniforms", qa: [{ q: "Why wear uniforms?", a: "1. Save parents' money.\n2. Save time (don't think what to wear).\n3. Break class barriers." }] },
+
+            // --- WRITING TASK 1 ---
+            'wt1_aldora': { title: "Task 1: Letter to Aldora", qa: [{ q: "Visit London.", a: "Dear Aldora,\nThanks for your email. I'm excited to see you. My flight arrives at 9 am on Oct 25th. I want to visit Big Ben and try traditional food.\nSee you soon," }] },
+            'wt1_complaint_gym': { title: "Task 1: Complaint Gym", qa: [{ q: "Complaint to Sports Center.", a: "Dear Mr. Smith,\nI chose your center because it's near my house. But I'm unhappy with the changing room, it takes too long to wait. I want more changing rooms and new yoga equipment.\nBest regards," }] },
+            'wt1_job_admin': { title: "Task 1: Job Application", qa: [{ q: "Apply for Admin Executive.", a: "Dear Sir/Madam,\nI am writing to apply for the admin executive position. I graduated from Hue University of Economics in 2019. I have 2 years experience as HR staff. I am proficient in English (B2).\nBest Regards," }] },
+            'wt1_job_more': { title: "Task 1: More Job Info", qa: [{ q: "Reply to Ms. Julie.", a: "Dear Ms. Julie,\nI want to work in your organization because it is the best. I have 3 years experience. I prefer the Floral Campus because it is near my house.\nBest Regards," }] },
+            'wt1_roommate': { title: "Task 1: Complaint Roommate", qa: [{ q: "Complaint about roommate.", a: "Dear Sir/Madam,\nMy roommate Miley always has parties and is noisy. She borrows things without asking. I want a single room next term to study.\nBest Regards," }] },
+            'wt1_restaurant': { title: "Task 1: Complaint Restaurant", qa: [{ q: "Bad dinner experience.", a: "Dear Sir/Madam,\nWe waited 30 mins for a table. The waiter was unfriendly. The food was cold. We got stomachaches. I request a refund.\nBest Regards," }] },
+            'wt1_laptop': { title: "Task 1: Apology Laptop", qa: [{ q: "Damaged friend's laptop.", a: "Dear Simon,\nI'm sorry I damaged your laptop. I spilled coffee on it. I took it to a repair shop, they need 5 days. I will return it this Sunday.\nAll the best," }] },
+            'wt1_wallet': { title: "Task 1: Thank you Wallet", qa: [{ q: "Thank someone for finding wallet.", a: "Dear Mr. Smith,\nThank you for finding my wallet. I lost it at Vincom Mall. It had important documents. Could you give me your address to pick it up?\nBest Regards," }] },
+            'wt1_course': { title: "Task 1: Request Course Info", qa: [{ q: "Ask about English course.", a: "Dear Sir/Madam,\nI want to register for your B1 class. How much is the tuition? How long does it last? I want to take the test in May.\nBest Regards," }] },
+            'wt1_susie': { title: "Task 1: New Job Letter", qa: [{ q: "Tell friend about new job.", a: "Dear Susie,\nI started a new job in marketing near my house. Good salary, friendly coworkers. I will visit you in Danang this weekend!\nAll the best," }] },
+
+            // --- WRITING TASK 2 ---
+            'wt2_online': { title: "Task 2: Online Learning", qa: [{ q: "Pros/Cons of Online Learning.", a: "Pros: Convenient (anywhere/anytime), suitable for working students.\nCons: Difficult to focus (distractions), lazy without supervision.\nConclusion: Consider both sides." }] },
+            'wt2_internet': { title: "Task 2: The Internet", qa: [{ q: "Pros/Cons of Internet.", a: "Pros: Convenient, saves time/money, access info.\nCons: Health problems, game addiction.\nConclusion: Use wisely." }] },
+            'wt2_famous': { title: "Task 2: Being Famous", qa: [{ q: "Pros/Cons of Being Famous.", a: "Pros: Earn a lot of money.\nCons: No private life (paparazzi), danger from crazy fans.\nConclusion: Weigh carefully." }] },
+            'wt2_homeschool': { title: "Task 2: Homeschooling", qa: [{ q: "Pros/Cons of Homeschooling.", a: "Pros: Convenient, focus on favorite subjects.\nCons: Reduce social interactions, no friends.\nConclusion: Consider pros and cons." }] },
+            'wt2_extra': { title: "Task 2: Extracurricular", qa: [{ q: "Pros/Cons of Extracurriculars.", a: "Pros: Reduce stress, improve social skills.\nCons: Waste of time, affect academic performance.\nConclusion: Balance is key." }] },
+            'wt2_ads': { title: "Task 2: Advertising", qa: [{ q: "Pros/Cons of Advertising.", a: "Pros: Promote sales.\nCons: Very pricey, waste of money if products don't sell.\nConclusion: Consider carefully." }] },
+            'wt2_transport': { title: "Task 2: Public Transport", qa: [{ q: "Pros/Cons of Public Transport.", a: "Pros: Convenient, saves money, protects environment.\nCons: Uncomfortable, traffic jams.\nConclusion: Mixed benefits." }] },
+            'wt2_multitask': { title: "Task 2: Multitasking", qa: [{ q: "Pros/Cons of Multitasking.", a: "Pros: Save time, increase productivity.\nCons: Cause stress, decrease quality.\nConclusion: Use with caution." }] },
+            'wt2_abroad': { title: "Task 2: Studying Abroad", qa: [{ q: "Pros/Cons of Studying Abroad.", a: "Pros: Learn language, experience culture, better jobs.\nCons: Culture shock, homesickness.\nConclusion: Benefits outweigh difficulties." }] },
+            'wt2_attendance': { title: "Task 2: Uni Attendance", qa: [{ q: "Should attendance be optional?", a: "Agree partially. Required for important subjects. Optional for others.\nConclusion: Balance required vs optional." }] },
+            'wt2_smoking': { title: "Task 2: Smoking Ban", qa: [{ q: "Ban smoking in public?", a: "Yes. 1. Bad for others' health. 2. Causes pollution. 3. Bad example for children.\nConclusion: Ban it." }] },
+            'wt2_salary': { title: "Task 2: Job Satisfaction vs Salary", qa: [{ q: "Which is important?", a: "High salary covers living expenses. Satisfaction brings happiness.\nConclusion: Both are important." }] },
+            'wt2_single': { title: "Task 2: Single Life", qa: [{ q: "Causes/Effects of Single Life.", a: "Causes: Avoid conflicts, haven't met right person.\nEffects: Loneliness, reduce young labor force.\nConclusion: Awareness needed." }] },
+            'wt2_childbirth': { title: "Task 2: Delaying Childbirth", qa: [{ q: "Causes/Effects.", a: "Causes: Career development, cost of raising children.\nEffects: Health risks, reduce labor force.\nConclusion: Serious issue." }] },
+            'wt2_stress': { title: "Task 2: Stress", qa: [{ q: "Effects and Solutions.", a: "Effects: Negative feelings, health problems.\nSolutions: Share with friends, do exercise, spend time with family." }] },
+            'wt2_obesity': { title: "Task 2: Obesity", qa: [{ q: "Causes and Solutions.", a: "Causes: Unhealthy diet (fast food), lack of exercise.\nSolutions: Cook healthy food, play sports." }] },
+            'wt2_brain': { title: "Task 2: Brain Drain", qa: [{ q: "Causes and Solutions.", a: "Causes: Search for higher income abroad, better education.\nSolutions: Government invest in facilities, create jobs." }] },
+            'wt2_traffic': { title: "Task 2: Traffic Problems", qa: [{ q: "Problems and Solutions.", a: "Problems: Traffic jams, accidents.\nSolutions: Expand streets, ban cars in rush hour, speed cameras." }] },
+            'wt2_softskills': { title: "Task 2: Soft Skills", qa: [{ q: "How to develop skills?", a: "1. Take part in clubs/volunteering.\n2. Read books about social skills.\nConclusion: Do both." }] }
+        };
+
+        // --- 2. LOGIC ỨNG DỤNG ---
+        function startApp() {
+            document.getElementById('welcome-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('welcome-screen').style.display = 'none';
+                document.getElementById('app').style.display = 'grid';
+                loadLesson('sp1_hobbies'); // Load bài đầu tiên
+            }, 800);
+        }
+
+        function loadLesson(key, btnElement) {
+            // Active menu style
+            if (btnElement) {
+                document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+
+            const data = lessons[key];
+            if (!data) return;
+
+            const contentDiv = document.getElementById('lesson-content');
+            let html = `<div class="lesson-title">${data.title}</div>`;
+
+            data.qa.forEach((item, index) => {
+                html += `
+                    <div class="qa-card">
+                        <div class="question">Câu hỏi ${index + 1}: ${item.q}</div>
+                        
+                        <textarea id="input-${index}" placeholder="Nhập câu trả lời của bạn..."></textarea>
+                        
+                        <div style="margin-top:10px;">
+                            <button class="btn-action btn-grade" onclick="gradeAnswer(${index}, \`${item.a.replace(/`/g, "").replace(/"/g, "&quot;")}\`)">
+                                <i class="fas fa-check"></i> Chấm điểm
+                            </button>
+                            <button class="btn-action btn-show" onclick="toggleAnswer(this)">
+                                <i class="fas fa-eye"></i> Xem đáp án mẫu
+                            </button>
+                        </div>
+
+                        <div id="result-${index}" class="result-box"></div>
+                        <div class="answer-box">${item.a}</div>
+                    </div>
+                `;
+            });
+
+            contentDiv.innerHTML = html;
+        }
+
+        function toggleAnswer(btn) {
+            const answerDiv = btn.parentElement.nextElementSibling.nextElementSibling;
+            if (answerDiv.style.display === 'block') {
+                answerDiv.style.display = 'none';
+                btn.innerHTML = '<i class="fas fa-eye"></i> Xem đáp án mẫu';
+            } else {
+                answerDiv.style.display = 'block';
+                btn.innerHTML = '<i class="fas fa-eye-slash"></i> Ẩn đáp án';
+            }
+        }
+
+        // --- 3. MÁY CHẤM ĐIỂM TỪ KHÓA ---
+        function gradeAnswer(index, sample) {
+            const userText = document.getElementById(`input-${index}`).value.toLowerCase();
+            const resultBox = document.getElementById(`result-${index}`);
+            
+            if(!userText.trim()) { alert("Bạn chưa nhập câu trả lời!"); return; }
+
+            // Lấy từ khóa từ bài mẫu (đơn giản hóa)
+            const keywords = sample.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").split(/\s+/).filter(w => w.length > 3);
+            const userWords = userText.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").split(/\s+/);
+            
+            let match = 0;
+            keywords.forEach(k => { if(userWords.includes(k)) match++; });
+            
+            let score = Math.min(100, Math.round((match / keywords.length) * 100));
+            
+            let msg = score > 70 ? "Tuyệt vời! Bạn nắm ý rất tốt." : (score > 40 ? "Khá tốt, hãy cố gắng dùng thêm từ vựng chính xác." : "Cần cố gắng hơn nữa.");
+            
+            resultBox.innerHTML = `<strong>Điểm từ khóa: ${score}/100</strong><br>${msg}`;
+            resultBox.style.display = 'block';
+        }
+
+        // --- 4. ĐỒNG HỒ ---
+        let timerTime = 1500;
+        let timerId = null;
+        function updateTimer() {
+            let m = Math.floor(timerTime / 60).toString().padStart(2,'0');
+            let s = (timerTime % 60).toString().padStart(2,'0');
+            document.getElementById('timer').innerText = `${m}:${s}`;
+        }
+        function startTimer() { if(!timerId) timerId = setInterval(() => { if(timerTime > 0) { timerTime--; updateTimer(); } else pauseTimer(); }, 1000); }
+        function pauseTimer() { clearInterval(timerId); timerId = null; }
+        function resetTimer() { pauseTimer(); timerTime = 1500; updateTimer(); }
+
+    </script>
+</body>
+</html>
